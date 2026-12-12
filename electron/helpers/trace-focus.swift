@@ -827,4 +827,3 @@ final class AppTextMonitor {
     emit(payload)
   }
 }
-
