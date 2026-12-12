@@ -1,0 +1,42 @@
+name: Mac download
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Preview or Apple-signed release
+        type: choice
+        options: [preview, release]
+        default: preview
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:repo
+      - run: npm test
+      - run: npm run test:native
+      - run: npm run test:ui
+      - name: Package universal Mac app
+        run: npm run package:mac -- "${{ inputs.channel }}"
+        env:
+          CSC_LINK: ${{ secrets.MAC_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - run: node scripts/verify-package.mjs release/mac-universal/Trace.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Trace-mac-${{ inputs.channel }}
+          path: |
+            release/*.dmg
+            release/*.zip
+            release/SHA256SUMS
+          if-no-files-found: error
