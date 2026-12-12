@@ -43,6 +43,15 @@ execFileSync(
   ],
   { stdio: 'inherit', env },
 )
+execFileSync(
+  process.execPath,
+  [
+    'scripts/verify-package.mjs',
+    'release/mac-universal/Trace.app',
+    ...(mode === 'release' ? ['--release'] : []),
+  ],
+  { stdio: 'inherit', env },
+)
 const files = fs
   .readdirSync('release')
   .filter((name) => /\.(dmg|zip)$/.test(name))

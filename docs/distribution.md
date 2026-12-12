@@ -22,13 +22,13 @@ Preview builds use ad-hoc signing. They are not Apple-notarized and may be block
 
 A Developer ID Application certificate from the Apple Developer Program is required. Configure these GitHub Actions secrets:
 
-| Secret | Value |
-| --- | --- |
-| `MAC_CERTIFICATE` | Base64-encoded Developer ID Application `.p12` certificate |
-| `MAC_CERTIFICATE_PASSWORD` | Certificate password |
-| `APPLE_ID` | Apple Developer account email |
-| `APPLE_APP_SPECIFIC_PASSWORD` | App-specific notarization password |
-| `APPLE_TEAM_ID` | Apple Developer team ID |
+| Secret                        | Value                                                      |
+| ----------------------------- | ---------------------------------------------------------- |
+| `MAC_CERTIFICATE`             | Base64-encoded Developer ID Application `.p12` certificate |
+| `MAC_CERTIFICATE_PASSWORD`    | Certificate password                                       |
+| `APPLE_ID`                    | Apple Developer account email                              |
+| `APPLE_APP_SPECIFIC_PASSWORD` | App-specific notarization password                         |
+| `APPLE_TEAM_ID`               | Apple Developer team ID                                    |
 
 Never commit certificate files or credentials. The workflow maps the certificate secrets to electron-builder's `CSC_LINK` and `CSC_KEY_PASSWORD`. For a local signed build, set those environment variables and the Apple notarization variables, then run:
 
@@ -37,6 +37,8 @@ npm run package:mac -- release
 ```
 
 Release mode requires signing and notarization credentials and fails if they are missing. It does not silently fall back to an unsigned app. Use the same Developer ID for future updates to keep app identity consistent.
+
+Packaging verifies the completed app automatically. Release mode additionally requires a Developer ID Application signature, a valid stapled notarization ticket and a successful Gatekeeper assessment. An ad-hoc signed preview cannot pass that release check.
 
 After packaging, validate the signature and notarization ticket with `codesign --verify --deep --strict` and `xcrun stapler validate` on the app. Test a downloaded, quarantined installer on a separate Mac before calling the release production-ready.
 
