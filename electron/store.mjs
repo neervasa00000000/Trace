@@ -14,7 +14,7 @@ function emptyStore() {
     version: 1,
     dayKey: localDay(),
     sessionStartedMs: null,
-    trackingOn: true,
+    trackingOn: false,
     capturePreferences: null,
     clipboardEvents: [],
     activityEvents: [],

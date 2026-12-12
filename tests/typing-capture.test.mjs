@@ -13,7 +13,11 @@ import {
 } from '../electron/conversations.mjs'
 import { localDay, splitDailyLogs } from '../electron/daily-logs.mjs'
 
-function harness({ packaged = false, accessibility = false } = {}) {
+function harness({
+  packaged = false,
+  accessibility = false,
+  tracking = true,
+} = {}) {
   const appHandlers = new Map()
   const handlers = new Map()
   const sent = []
@@ -112,6 +116,7 @@ function harness({ packaged = false, accessibility = false } = {}) {
     'mainWindow = { isDestroyed: () => false, webContents: { send: (...args) => sent.push(args) } }',
     context,
   )
+  if (tracking) vm.runInContext('trackingEnabled = true', context)
   return {
     context,
     sent,
@@ -985,4 +990,24 @@ test('native draft edits inside a pasted field still keep their TYPED record', (
     h.snapshot().clipboardEvents.find((row) => row.action === 'paste').text,
     'blue small cat',
   )
+})
+
+test('fresh launches capture nothing until Record typing is explicitly selected', () => {
+  const h = harness({ tracking: false })
+  assert.equal(h.invoke('getTracking').tracking, false)
+  assert.equal(h.invoke('getTracking').typingEnabled, false)
+  h.typed({ text: 'not recorded before starting' })
+  vm.runInContext(
+    "recordCopyEvent({ hintApp: 'Fixture Editor', hintWindow: 'Draft', hintText: 'not recorded' })",
+    h.context,
+  )
+  assert.equal(h.snapshot().contentChunks.length, 0)
+  assert.equal(h.snapshot().clipboardEvents.length, 0)
+  assert.equal(h.children.length, 0)
+  h.invoke('startTextCapture')
+  assert.equal(h.invoke('getTracking').tracking, true)
+  assert.equal(h.invoke('getTracking').typingEnabled, true)
+  assert.equal(h.invoke('getTracking').appTextEnabled, true)
+  h.typed({ text: 'recorded after starting' })
+  assert.equal(h.snapshot().contentChunks[0].text, 'recorded after starting')
 })

@@ -37,7 +37,7 @@ function formatLogDay(day: string) {
 }
 export default function App() {
   const [tab, setTab] = useState<TabId>('content')
-  const [trackingOn, setTrackingOn] = useState(true)
+  const [trackingOn, setTrackingOn] = useState(false)
   const live = useLiveActivity(trackingOn, setTrackingOn)
   const [selectedDay, setSelectedDay] = useState('')
   const [savedDays, setSavedDays] = useState<string[]>([])

@@ -94,7 +94,7 @@ let appTextEnabled = false
 let appTextState = 'off'
 let nativeHealth = {}
 let lastHealthJson = ''
-let trackingEnabled = true
+let trackingEnabled = false
 
 let lastSignature = ''
 
@@ -330,7 +330,7 @@ function hydrateFromDisk() {
   contentChunks = expandCombinedChatRows(stored.contentChunks || [])
   sessionStartedMs = stored.sessionStartedMs
   trackingEnabled =
-    typeof stored.trackingOn === 'boolean' ? stored.trackingOn : true
+    typeof stored.trackingOn === 'boolean' ? stored.trackingOn : false
   let capturePreferences = stored.capturePreferences
   if (!capturePreferences && !stored.recovered) {
     try {

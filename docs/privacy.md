@@ -1,6 +1,6 @@
 # Privacy and storage
 
-Trace records only while recording is enabled. Pausing stops native capture and app monitoring. New sessions start with text capture off; an active session can restore its saved capture preferences when reopened.
+Trace records only while recording is enabled. New installations start fully paused. Pausing stops native capture and app monitoring; an active session can restore its saved capture preferences when reopened.
 
 Keystrokes, copied text, detected paste destinations, field revisions and accessible app text can contain personal information. Use Trace only on your own work or with the informed agreement of the people being recorded.
 

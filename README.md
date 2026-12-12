@@ -20,6 +20,8 @@ This is a **preview**, signed locally but **not notarized by Apple**. macOS may 
 
 Click **Pause recording** to stop.
 
+New installations start paused. Updating an existing copy? Quit Trace before replacing it; saved records stay on your Mac.
+
 ## Find your records
 
 - **My typing** shows real key events, including drafts you have not sent. Filter by app, date or text. Expand **Keystrokes** to inspect individual keys.
