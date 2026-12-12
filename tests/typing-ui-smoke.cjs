@@ -7,6 +7,14 @@ const root = path.resolve(__dirname, '..'),
   temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-typing-ui-'))
 app.setPath('userData', temporary)
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+async function waitFor(predicate, description) {
+  const deadline = Date.now() + 8000
+  while (Date.now() < deadline) {
+    if (await predicate()) return
+    await wait(50)
+  }
+  throw new Error(`Timed out waiting for ${description}`)
+}
 app.whenReady().then(async () => {
   const { appendKeySession, keyLabel } =
     await import('../src/data/typingKeys.mjs')
@@ -200,7 +208,10 @@ app.whenReady().then(async () => {
     evaluate(`document.querySelector('.content-list')?.innerText || ''`)
   try {
     await win.loadFile(path.join(root, 'dist/index.html'))
-    await wait(250)
+    await waitFor(
+      async () => (await rows()).includes('121 keys'),
+      'saved key history hydration',
+    )
     assert.match(await rows(), /My unsent draft/)
     assert.match(await rows(), /121 keys/)
     await evaluate(`document.querySelector('.clipboard-shortcut').click()`)
